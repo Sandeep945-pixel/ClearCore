@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Processor - User Profile</title>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Your custom styles -->
+    <link rel="stylesheet" href="/styles.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png">
+    
+    <style>
+        /* Additional profile page styles */
+        .profile-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(149, 157, 165, 0.2);
+            padding: 30px;
+            max-width: 900px;
+            margin: 20px auto;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: #4a6cf7;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .back-button:hover {
+            color: #3a5cd7;
+        }
+        
+        .back-button i {
+            margin-right: 8px;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e4e7eb;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-right: 20px;
+            border: 3px solid #4a6cf7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0f2f5;
+            color: #4a6cf7;
+            font-size: 40px;
+            overflow: hidden;
+        }
+        
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        .profile-details {
+            flex: 1;
+        }
+        
+        .profile-name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #212529;
+        }
+        
+        .profile-email {
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        
+        .profile-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background-color: rgba(74, 108, 247, 0.1);
+            color: #4a6cf7;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+        
+        .profile-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .meta-item i {
+            margin-right: 6px;
+            color: #4a6cf7;
+        }
+        
+        .profile-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #212529;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #4a6cf7;
+        }
+        
+        .profile-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .profile-raw {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            overflow: auto;
+            max-height: 300px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            border: 1px solid #e4e7eb;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        /* Data table style */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e4e7eb;
+        }
+        
+        .data-table th {
+            background-color: #f0f2f5;
+            font-weight: 500;
+            color: #6c757d;
+            width: 30%;
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid #e4e7eb;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+            color: #4a6cf7;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        /* Activity list */
+        .activity-list {
+            margin-top: 20px;
+        }
+        
+        .activity-item {
+            display: flex;
+            padding: 15px 0;
+            border-bottom: 1px solid #e4e7eb;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(74, 108, 247, 0.1);
+            color: #4a6cf7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 14px;
+        }
+        
+        .activity-content {
+            flex-grow: 1;
+        }
+        
+        .activity-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #212529;
+        }
+        
+        .activity-time {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .activity-status {
+            margin-left: auto;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+            align-self: flex-start;
+        }
+        
+        .activity-status.completed {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+        
+        .activity-status.pending {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+        
+        .activity-status.error {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+        
+        .activity-status.processing {
+            background-color: rgba(23, 162, 184, 0.1);
+            color: #17a2b8;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+        
+        .error-message {
+            text-align: center;
+            padding: 20px;
+            color: #dc3545;
+            background-color: #f8d7da;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-avatar {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .profile-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .data-table th {
+                width: 40%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-container {
+                margin: 10px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background elements -->
+    <div class="bg-animation">
+        <div class="bg-bubble"></div>
+        <div class="bg-bubble"></div>
+        <div class="bg-bubble"></div>
+        <div class="bg-bubble"></div>
+    </div>
+
+    <div class="profile-container" id="profile-container">
+        <a href="/" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        
+        <div class="profile-header">
+            <div class="profile-avatar" id="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            
+            <div class="profile-details">
+                <h1 class="profile-name" id="profile-name">Loading...</h1>
+                <p class="profile-email" id="profile-email">Loading...</p>
+                <div class="profile-badge" id="user-plan">Free Plan</div>
+                
+                <div class="profile-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span id="profile-updated">Loading...</span>
+                    </div>
+                    <div class="meta-item" id="verification-status">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="profile-section">
+            <h2 class="section-title">
+                <i class="fas fa-chart-line"></i> Usage Statistics
+            </h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-value" id="stat-documents">0</div>
+                    <div class="stat-label">Documents Processed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="stat-completed">0</div>
+                    <div class="stat-label">Completed Processing</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-value" id="stat-pending">0</div>
+                    <div class="stat-label">Pending Processing</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-value" id="stat-errors">0</div>
+                    <div class="stat-label">Processing Errors</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="profile-section">
+            <h2 class="section-title">
+                <i class="fas fa-user"></i> Account Information
+            </h2>
+            <div class="profile-card">
+                <table class="data-table">
+                    <tr>
+                        <th>User ID</th>
+                        <td id="profile-id">Loading...</td>
+                    </tr>
+                    <tr>
+                        <th>Name</th>
+                        <td id="table-name">Loading...</td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td id="table-email">Loading...</td>
+                    </tr>
+                    <tr>
+                        <th>Email Verified</th>
+                        <td id="table-verified">Loading...</td>
+                    </tr>
+                    <tr>
+                        <th>Provider</th>
+                        <td id="table-provider">Loading...</td>
+                    </tr>
+                    <tr>
+                        <th>Member Since</th>
+                        <td id="table-created">Loading...</td>
+                    </tr>
+                    <tr>
+                        <th>Last Login</th>
+                        <td id="table-updated">Loading...</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="profile-section">
+            <h2 class="section-title">
+                <i class="fas fa-history"></i> Recent Activity
+            </h2>
+            <div class="profile-card">
+                <div class="activity-list" id="activity-list">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading activity...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="profile-section">
+            <h2 class="section-title">
+                <i class="fas fa-code"></i> Raw Profile Data
+            </h2>
+            <pre class="profile-raw" id="raw-profile">Loading profile data...</pre>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="/" class="button secondary">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/logout" class="button danger">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Make profile container visible with animation
+            const container = document.getElementById('profile-container');
+            if (container) {
+                setTimeout(() => {
+                    container.style.opacity = '1';
+                    container.style.transform = 'translateY(0)';
+                }, 100);
+            }
+        
+            // Create background animation elements
+            const bgAnimation = document.querySelector('.bg-animation');
+            if (bgAnimation && bgAnimation.children.length === 0) {
+                for (let i = 0; i < 4; i++) {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('bg-bubble');
+                    bgAnimation.appendChild(bubble);
+                }
+            }
+            
+            // Load user profile and stats
+            loadUserProfile();
+            loadUserStats();
+            loadUserActivity();
+            
+            // Load user profile data
+            function loadUserProfile() {
+                fetch('/api/auth/status')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.isAuthenticated && data.user) {
+                            updateProfileUI(data.user);
+                        } else {
+                            // Redirect to login if not authenticated
+                            window.location.href = '/login';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching profile:', error);
+                        showError('Error loading profile data. Please try again.');
+                    });
+            }
+            
+            // Load user statistics from backend
+            function loadUserStats() {
+                fetch('/api/user/stats')
+                    .then(response => response.json())
+                    .then(data => {
+                        updateStatsUI(data);
+                    })
+                    .catch(error => {
+                        console.error('Error fetching stats:', error);
+                        // Use default values if API fails
+                        updateStatsUI({
+                            documentsProcessed: 0,
+                            completedProcessing: 0,
+                            pendingProcessing: 0,
+                            errorCount: 0
+                        });
+                    });
+            }
+            
+            // Load user activity from backend
+            function loadUserActivity() {
+                fetch('/api/user/activity')
+                    .then(response => response.json())
+                    .then(data => {
+                        updateActivityUI(data);
+                    })
+                    .catch(error => {
+                        console.error('Error fetching activity:', error);
+                        showActivityError();
+                    });
+            }
+            
+            // Update the UI with user profile data
+            function updateProfileUI(user) {
+                // Header section
+                document.getElementById('profile-name').textContent = user.name || user.nickname || 'User';
+                document.getElementById('profile-email').textContent = user.email || '';
+                
+                // Profile picture
+                const profileAvatar = document.getElementById('profile-avatar');
+                if (user.picture) {
+                    profileAvatar.innerHTML = `<img src="${user.picture}" alt="Profile Picture">`;
+                } else {
+                    profileAvatar.innerHTML = '<i class="fas fa-user"></i>';
+                }
+                
+                // Update verification status
+                const verificationStatus = document.getElementById('verification-status');
+                if (user.email_verified) {
+                    verificationStatus.innerHTML = '<i class="fas fa-shield-alt"></i><span>Verified account</span>';
+                    verificationStatus.style.color = '#28a745';
+                } else {
+                    verificationStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>Email not verified</span>';
+                    verificationStatus.style.color = '#dc3545';
+                }
+                
+                // Update last login time
+                if (user.updated_at) {
+                    const updated = new Date(user.updated_at);
+                    document.getElementById('profile-updated').textContent = 'Last login: ' + formatDate(updated);
+                } else {
+                    document.getElementById('profile-updated').textContent = 'Last login: Just now';
+                }
+                
+                // Table data
+                document.getElementById('profile-id').textContent = user.sub || '-';
+                document.getElementById('table-name').textContent = user.name || user.nickname || '-';
+                document.getElementById('table-email').textContent = user.email || '-';
+                document.getElementById('table-verified').textContent = user.email_verified ? 'Yes' : 'No';
+                document.getElementById('table-updated').textContent = user.updated_at ? formatDate(new Date(user.updated_at)) : 'Just now';
+                
+                // Determine provider
+                const provider = user.sub ? user.sub.split('|')[0] : 'auth0';
+                let providerName = getProviderName(provider);
+                document.getElementById('table-provider').textContent = providerName;
+                
+                // Member since (use created_at if available, otherwise show recent)
+                const memberSince = user.created_at ? new Date(user.created_at) : new Date();
+                document.getElementById('table-created').textContent = formatDate(memberSince);
+                
+                // Raw profile data
+                document.getElementById('raw-profile').textContent = JSON.stringify(user, null, 2);
+            }
+            
+            // Update stats UI
+            function updateStatsUI(stats) {
+                document.getElementById('stat-documents').textContent = stats.documentsProcessed || 0;
+                document.getElementById('stat-completed').textContent = stats.completedProcessing || 0;
+                document.getElementById('stat-pending').textContent = stats.pendingProcessing || 0;
+                document.getElementById('stat-errors').textContent = stats.errorCount || 0;
+            }
+            
+            // Update activity UI
+            function updateActivityUI(activities) {
+                const activityList = document.getElementById('activity-list');
+                
+                if (!activities || activities.length === 0) {
+                    activityList.innerHTML = `
+                        <div style="text-align: center; padding: 20px; color: #6c757d;">
+                            <i class="fas fa-history" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                            No recent activity found.
+                        </div>
+                    `;
+                    return;
+                }
+                
+                activityList.innerHTML = '';
+                
+                activities.forEach(activity => {
+                    const activityItem = document.createElement('div');
+                    activityItem.className = 'activity-item';
+                    
+                    const icon = getActivityIcon(activity.type);
+                    const statusClass = activity.status || 'completed';
+                    
+                    activityItem.innerHTML = `
+                        <div class="activity-icon">
+                            <i class="${icon}"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">${activity.description}</div>
+                            <div class="activity-time">${formatDate(new Date(activity.timestamp))}</div>
+                        </div>
+                        <div class="activity-status ${statusClass}">${formatStatus(statusClass)}</div>
+                    `;
+                    
+                    activityList.appendChild(activityItem);
+                });
+            }
+            
+            // Show activity error
+            function showActivityError() {
+                const activityList = document.getElementById('activity-list');
+                activityList.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #dc3545;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                        Error loading activity. Please try again later.
+                    </div>
+                `;
+            }
+            
+            // Show error message
+            function showError(message) {
+                document.getElementById('raw-profile').textContent = message;
+            }
+            
+            // Get provider name
+            function getProviderName(provider) {
+                const providerMap = {
+                    'google-oauth2': 'Google',
+                    'facebook': 'Facebook',
+                    'apple': 'Apple',
+                    'github': 'GitHub',
+                    'auth0': 'Auth0',
+                    'twitter': 'Twitter'
+                };
+                
+                return providerMap[provider] || provider.charAt(0).toUpperCase() + provider.slice(1);
+            }
+            
+            // Get activity icon
+            function getActivityIcon(type) {
+                const iconMap = {
+                    'upload': 'fas fa-file-upload',
+                    'download': 'fas fa-download',
+                    'export': 'fas fa-file-csv',
+                    'login': 'fas fa-sign-in-alt',
+                    'logout': 'fas fa-sign-out-alt',
+                    'process': 'fas fa-cogs'
+                };
+                
+                return iconMap[type] || 'fas fa-circle';
+            }
+            
+            // Format status
+            function formatStatus(status) {
+                const statusMap = {
+                    'completed': 'Completed',
+                    'pending': 'Pending',
+                    'processing': 'Processing',
+                    'error': 'Error'
+                };
+                
+                return statusMap[status] || status.charAt(0).toUpperCase() + status.slice(1);
+            }
+            
+            // Format date for better display
+            function formatDate(date) {
+                const now = new Date();
+                const diff = Math.floor((now - date) / 1000 / 60); // diff in minutes
+                
+                if (diff < 1) return 'Just now';
+                if (diff < 60) return `${diff} minute${diff !== 1 ? 's' : ''} ago`;
+                
+                const hours = Math.floor(diff / 60);
+                if (hours < 24) return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
+                
+                const days = Math.floor(hours / 24);
+                if (days < 7) return `${days} day${days !== 1 ? 's' : ''} ago`;
+                
+                return date.toLocaleDateString(undefined, { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found - Document Processor</title>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Your custom styles -->
+    <link rel="stylesheet" href="/styles.css">
+    
+    <style>
+        .error-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(149, 157, 165, 0.2);
+            padding: 40px;
+            max-width: 600px;
+            margin: 60px auto;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .error-icon {
+            font-size: 64px;
+            color: #4a6cf7;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .error-code {
+            font-size: 72px;
+            font-weight: 700;
+            color: #4a6cf7;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(74, 108, 247, 0.1);
+        }
+        
+        .error-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #212529;
+        }
+        
+        .error-message {
+            color: #6c757d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            background-color: #4a6cf7;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(74, 108, 247, 0.3);
+        }
+        
+        .primary-button:hover {
+            background-color: #3151e5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 108, 247, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .primary-button i {
+            margin-right: 8px;
+        }
+        
+        .secondary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 24px;
+            background-color: transparent;
+            border: 1px solid #6c757d;
+            color: #6c757d;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .secondary-button:hover {
+            background-color: #f0f2f5;
+            color: #212529;
+            border-color: #212529;
+            text-decoration: none;
+        }
+        
+        .secondary-button i {
+            margin-right: 8px;
+        }
+        
+        .suggestions-section {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        
+        .suggestions-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #212529;
+            text-align: center;
+        }
+        
+        .suggestions-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .suggestions-list li {
+            padding: 8px 0;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+        }
+        
+        .suggestions-list li i {
+            color: #4a6cf7;
+            margin-right: 10px;
+            width: 16px;
+        }
+        
+        .quick-links {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #e4e7eb;
+        }
+        
+        .quick-links-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 20px;
+        }
+        
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .quick-link {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: white;
+            border: 1px solid #e4e7eb;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #495057;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-link:hover {
+            background-color: rgba(74, 108, 247, 0.05);
+            border-color: #4a6cf7;
+            color: #4a6cf7;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .quick-link i {
+            font-size: 18px;
+            margin-right: 12px;
+            color: #4a6cf7;
+        }
+        
+        .quick-link-content {
+            flex: 1;
+        }
+        
+        .quick-link-title {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+        
+        .quick-link-desc {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .search-box {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: rgba(74, 108, 247, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(74, 108, 247, 0.1);
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #4a6cf7;
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+        
+        .help-text {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: rgba(40, 167, 69, 0.1);
+            border-left: 4px solid #28a745;
+            border-radius: 4px;
+            color: #155724;
+            font-size: 14px;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .error-container {
+                margin: 40px 20px;
+                padding: 30px 20px;
+            }
+            
+            .error-code {
+                font-size: 56px;
+            }
+            
+            .error-title {
+                font-size: 24px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .primary-button, .secondary-button {
+                width: 100%;
+            }
+            
+            .links-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .error-container {
+                margin: 20px 10px;
+                padding: 25px 15px;
+            }
+            
+            .error-code {
+                font-size: 48px;
+            }
+            
+            .error-title {
+                font-size: 20px;
+            }
+            
+            .suggestions-section {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background elements -->
+    <div class="bg-animation">
+        <div class="bg-bubble"></div>
+        <div class="bg-bubble"></div>
+        <div class="bg-bubble"></div>
+        <div class="bg-bubble"></div>
+    </div>
+
+    <div class="error-container" id="error-container">
+        <div class="error-icon">
+            <i class="fas fa-search-location"></i>
+        </div>
+        <div class="error-code">404</div>
+        <h1 class="error-title">Oops! Page Not Found</h1>
+        <p class="error-message">
+            The page you're looking for seems to have wandered off into the digital wilderness.<br>
+            Don't worry though – we'll help you find your way back!
+        </p>
+        
+        <div class="suggestions-section">
+            <h3 class="suggestions-title">🤔 What might have happened?</h3>
+            <ul class="suggestions-list">
+                <li><i class="fas fa-link"></i>The URL might be misspelled or outdated</li>
+                <li><i class="fas fa-move"></i>The page may have been moved or removed</li>
+                <li><i class="fas fa-lock"></i>You might need to sign in to access this page</li>
+                <li><i class="fas fa-server"></i>There could be a temporary server issue</li>
+            </ul>
+        </div>
+        
+        <div class="button-group">
+            <a href="/" class="primary-button">
+                <i class="fas fa-home"></i> Back to Dashboard
+            </a>
+            <button onclick="window.history.back()" class="secondary-button">
+                <i class="fas fa-arrow-left"></i> Go Back
+            </button>
+        </div>
+        
+        <div class="search-box">
+            <p style="margin: 0 0 10px 0; font-weight: 500; color: #495057;">
+                <i class="fas fa-search"></i> Search for what you need:
+            </p>
+            <input type="text" class="search-input" id="search-input" 
+                   placeholder="Type keywords to search..." 
+                   onkeypress="handleSearch(event)">
+        </div>
+        
+        <div class="quick-links">
+            <h3 class="quick-links-title">🔗 Popular Destinations</h3>
+            <div class="links-grid">
+                <a href="/" class="quick-link">
+                    <i class="fas fa-upload"></i>
+                    <div class="quick-link-content">
+                        <div class="quick-link-title">Upload Documents</div>
+                        <div class="quick-link-desc">Process folders with AI</div>
+                    </div>
+                </a>
+                <a href="/profile" class="quick-link">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="quick-link-content">
+                        <div class="quick-link-title">User Profile</div>
+                        <div class="quick-link-desc">Manage your account</div>
+                    </div>
+                </a>
+                <a href="/login" class="quick-link">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <div class="quick-link-content">
+                        <div class="quick-link-title">Sign In</div>
+                        <div class="quick-link-desc">Access your account</div>
+                    </div>
+                </a>
+                <a href="/auth-debug" class="quick-link">
+                    <i class="fas fa-bug"></i>
+                    <div class="quick-link-content">
+                        <div class="quick-link-title">Debug Info</div>
+                        <div class="quick-link-desc">Check authentication</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+        <div class="help-text">
+            <strong><i class="fas fa-info-circle"></i> Need Help?</strong><br>
+            If you continue having trouble, try clearing your browser cache or contact support.
+            The issue has been automatically logged for our technical team.
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Make error container visible with animation
+            const container = document.getElementById('error-container');
+            if (container) {
+                setTimeout(() => {
+                    container.style.opacity = '1';
+                    container.style.transform = 'translateY(0)';
+                }, 100);
+            }
+        
+            // Create background animation elements
+            const bgAnimation = document.querySelector('.bg-animation');
+            if (bgAnimation && bgAnimation.children.length === 0) {
+                for (let i = 0; i < 4; i++) {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('bg-bubble');
+                    bgAnimation.appendChild(bubble);
+                }
+            }
+            
+            // Log 404 error for analytics
+            logPageNotFound();
+            
+            // Focus search input for better UX
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                setTimeout(() => searchInput.focus(), 500);
+            }
+        });
+        
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                const searchTerm = event.target.value.trim();
+                if (searchTerm) {
+                    // Simple search logic - redirect to main page with search term
+                    // In a real app, you might have a dedicated search endpoint
+                    window.location.href = `/?search=${encodeURIComponent(searchTerm)}`;
+                }
+            }
+        }
+        
+        function logPageNotFound() {
+            const path = window.location.pathname;
+            const referrer = document.referrer;
+            const timestamp = new Date().toISOString();
+            
+            console.group('404 Error Details');
+            console.log('Requested Path:', path);
+            console.log('Referrer:', referrer || 'Direct access');
+            console.log('Timestamp:', timestamp);
+            console.log('User Agent:', navigator.userAgent);
+            console.groupEnd();
+            
+            // Send error info to backend if available
+            if (typeof fetch !== 'undefined') {
+                fetch('/api/log-404', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        path: path,
+                        referrer: referrer,
+                        timestamp: timestamp,
+                        userAgent: navigator.userAgent
+                    })
+                }).catch(() => {
+                    // Silently fail if logging endpoint doesn't exist
+                });
+            }
+        }
+        
+        // Add some interactive elements
+        function addInteractivity() {
+            // Add hover effects to links
+            const quickLinks = document.querySelectorAll('.quick-link');
+            quickLinks.forEach(link => {
+                link.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px) scale(1.02)';
+                });
+                
+                link.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        }
+        
+        // Initialize interactive elements
+        window.addEventListener('load', addInteractivity);
+        
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            // ESC key goes back
+            if (event.key === 'Escape') {
+                window.history.back();
+            }
+            
+            // H key goes home
+            if (event.key === 'h' || event.key === 'H') {
+                if (!event.target.matches('input')) {
+                    window.location.href = '/';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
