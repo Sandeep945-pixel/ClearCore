@@ -1,97 +1,61 @@
-# Virtual CFO Platform
+# ClearCore
 
-# 🧠 ClearCore — AI-Powered Financial Intelligence Platform
+**A Virtual CFO application for transaction categorization and financial analysis.**
 
-> **Built during internship at TechAbstractor, TX (Summer 2025)**
-> Turn raw QuickBooks CSV exports into instant financial insights — no data analysts required.
+ClearCore processes financial CSV exports and uses transaction records to provide context for a conversational assistant. The base application includes a browser interface, authenticated uploads, Qwen-based classification, and Claude integration through AWS Bedrock.
 
----
+Developed by **Sandeep Kalari** during an **eight-week internship at TechAbstractor LLC, Summer 2025**.
 
-## 💡 The Problem
+[Overview](#overview) · [Architecture](#architecture) · [Implementation](#implementation) · [Project status](#project-status)
 
-CFOs and CEOs drown in spreadsheets. Every month, someone manually categorizes thousands of transactions, builds reports, and tries to spot anomalies. It takes days. It's error-prone. And by the time the report is ready, the data is already stale.
+## Overview
 
-## 🚀 The Solution
+The application was designed around three tasks:
 
-ClearCore is a full-stack AI system that:
+- **Prepare financial data:** accept CSV uploads, parse transaction fields, and track processing status.
+- **Categorize transactions:** generate structured categories using a language model, with response validation, retries, and rule-based fallbacks.
+- **Support financial questions:** retrieve recent transaction records and include them in requests to a financial assistant.
 
-1. **Ingests** raw financial CSVs (QuickBooks exports)
-2. **Classifies** every transaction into income/expense categories using LLMs
-3. **Stores** structured results in AWS Redshift for analytics
-4. **Chats** — a Virtual CFO powered by Claude 3.7 Sonnet that answers natural language questions about your finances
+I built the base application from scratch, covering the frontend, backend, authentication, data processing, database integration, and model calls. I tested it with data available during the internship and handed the product and repository over to TechAbstractor.
 
-Upload a CSV. Get instant categorization. Ask "Who owes us the most?" and get an answer in seconds.
+## Architecture
 
----
+The application separates user and upload state from financial records. MongoDB stores application state; Redshift stores transactions and chat sessions. Classification and conversation use separate model integrations.
 
-## 🏗️ Architecture
-CSV Upload → Auth0 Authentication → S3 Storage
-↓
-Qwen 3 (HuggingFace API)
-Transaction Classification
-↓
-AWS Redshift (Structured Storage)
-↓
-Claude 3.7 Sonnet (AWS Bedrock)
-Virtual CFO Chat Interface
+| Component | Responsibility | Source |
+| --- | --- | --- |
+| Web interface | CSV selection, upload history, processing status, and result downloads | [`public/`](public/) |
+| Application server | Express routes, Auth0 sign-in, uploads, and ownership checks on processing and download requests | [`app.js`](app.js) |
+| Application state | MongoDB schemas for users, uploads, status, and metadata | [`models/`](models/) |
+| Processing components | CSV parsing, Qwen requests, retries, fallback categorization, and S3/Redshift integration | [`processing/llm.js`](processing/llm.js) |
+| Python classifier | Transaction classification, category taxonomy, and structured output | [`csv_analyzer.py`](csv_analyzer.py) |
+| Financial storage | Redshift connection and transaction/chat table definitions | [`redshift-config.js`](redshift-config.js) |
+| Financial assistant | Transaction-context retrieval, Claude requests through Bedrock, and chat persistence | [`chat-routes.js`](chat-routes.js) |
 
----
+This table describes the components present in the base-version snapshot. The snapshot contains overlapping processing implementations and requires integration work before it can run as a standalone release.
 
-## 🔥 Key Features
+## Implementation
 
-- **AI Transaction Classification** — Qwen 3 model categorizes every transaction into a dynamic income/expense taxonomy. No manual annotation needed.
-- **Virtual CFO Chat** — Ask questions in plain English. Claude queries Redshift, analyzes the data, and responds with financial insights and strategic recommendations.
-- **Secure Multi-Tenant** — Auth0 authentication, per-user data isolation, role-based access.
-- **Production AWS Pipeline** — S3 for file storage, Redshift for structured data, Bedrock for LLM inference. Auto-deployed via GitHub Actions to EC2.
+### Transaction classification
 
----
+The processing code maps CSV fields to transaction descriptions, amounts, and dates, then requests structured categories from a Qwen model. It parses model responses, retries unsuccessful requests, and provides rule-based categorization when those requests fail.
 
-## 📊 Results
+JavaScript and Python classification implementations are included. Their model settings differ, so the repository documents Qwen integration without prescribing one configuration as the final company deployment.
 
-| Metric | Value |
-|--------|-------|
-| Classification Accuracy | **92%** |
-| Query Speed Improvement | **60% faster** than manual lookup |
-| Manual Work Reduction | **75%** |
-| Documents Processed | **10,000+** |
+### Financial chat
 
----
+The chat component retrieves recent transactions associated with a user and supplies a subset to Claude on AWS Bedrock. In this version, retrieval uses user identity and transaction recency. The application also includes storage for questions and generated responses.
 
-## 🛠️ Tech Stack
+### Application workflow
 
-| Layer | Technology |
-|-------|-----------|
-| Backend | Node.js, Express |
-| AI Classification | Qwen 3 (HuggingFace API) |
-| AI Chat | Claude 3.7 Sonnet (AWS Bedrock) |
-| Database | MongoDB (user data), AWS Redshift (financial data) |
-| Storage | AWS S3 |
-| Auth | Auth0 (OpenID Connect) |
-| Frontend | HTML/CSS/JS |
-| Deployment | GitHub Actions → AWS EC2 |
+Auth0 provides sign-in through OpenID Connect. Express routes handle uploads, processing requests, and downloads, with user ownership checks on those operations. MongoDB records upload state so the interface can show pending, processing, completed, and error states.
 
----
+**Stack:** Node.js, Express, Python, HTML/CSS/JavaScript, Auth0, MongoDB, Amazon S3, Amazon Redshift, AWS Bedrock, and Hugging Face APIs.
 
-## 📁 Repo Structure
-├── app.js                 # Main Express server + Auth0 + file upload
-├── chat-routes.js         # Virtual CFO chat — Claude on Bedrock
-├── csv_analyzer.py        # Financial transaction classifier — Qwen 3
-├── redshift-config.js     # AWS Redshift connection
-├── processing/
-│   └── llm.js             # LLM processing pipeline — S3 → classify → Redshift
-├── models/
-│   ├── User.js            # User model (MongoDB)
-│   └── Upload.js          # Upload tracking model
-├── public/
-│   ├── index.html         # Main dashboard UI
-│   ├── profile.html       # User profile page
-│   ├── script.js          # Frontend logic
-│   └── styles.css         # Styling
-└── requirements.txt       # Python dependencies
+## Project status
 
----
+This repository records the base application developed during the internship. TechAbstractor owns the product and manages subsequent development; I do not have access to later versions.
 
-## 🔒 Security
+Testing was performed during the internship. The underlying test records were not retained, so this page does not present the historical measurements as reproducible benchmarks.
 
-All credentials managed through environment variables — no hardcoded keys, tokens, or passwords in the codebase. Auth0 handles authentication with OpenID Connect. Per-user data isolation ensures multi-tenant security.
-
+The work used company-managed AWS infrastructure. This documentation includes only service-level descriptions and omits account identifiers, resource addresses, credentials, and company deployment configuration.
