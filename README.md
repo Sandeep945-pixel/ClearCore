@@ -2,25 +2,42 @@
 
 **A Virtual CFO application for transaction categorization and financial analysis.**
 
-ClearCore processes financial CSV exports and uses transaction records to provide context for a conversational assistant. The base application includes a browser interface, authenticated uploads, Qwen-based classification, and Claude integration through AWS Bedrock.
+ClearCore combines financial-data processing, retrieval-augmented generation (RAG), and visual analytics. During my internship, I built the application and integrated AWS services for hosting, storage, retrieval, model inference, and reporting.
 
 Developed by **Sandeep Kalari** during an **eight-week internship at TechAbstractor LLC, Summer 2025**.
 
-[Overview](#overview) · [Architecture](#architecture) · [Implementation](#implementation) · [Project status](#project-status)
+[Overview](#overview) · [AWS architecture](#aws-architecture) · [Implementation](#implementation) · [Cloud workflow](docs/AWS-ARCHITECTURE.md) · [Project status](#project-status)
 
 ## Overview
 
-The application was designed around three tasks:
+The application was designed around four tasks:
 
 - **Prepare financial data:** accept CSV uploads, parse transaction fields, and track processing status.
 - **Categorize transactions:** generate structured categories using a language model, with response validation, retries, and rule-based fallbacks.
-- **Support financial questions:** retrieve recent transaction records and include them in requests to a financial assistant.
+- **Answer financial questions:** retrieve relevant content through OpenSearch and supply it to Claude through Bedrock.
+- **Present financial information:** provide generated explanations and automate financial visualizations using QuickSight.
 
-I built the base application from scratch, covering the frontend, backend, authentication, data processing, database integration, and model calls. I tested it with data available during the internship and handed the product and repository over to TechAbstractor.
+I built the base application from scratch and connected the frontend, backend, authentication, data processing, retrieval, and model services. My work included deploying the application on EC2, configuring AWS access through IAM, integrating S3 and OpenSearch, and using Bedrock and QuickSight for responses and visualizations. I tested the system with data available during the internship and handed the product and repository over to TechAbstractor.
 
-## Architecture
+## AWS architecture
 
-The application separates user and upload state from financial records. MongoDB stores application state; Redshift stores transactions and chat sessions. Classification and conversation use separate model integrations.
+| Service | Role in the internship application |
+| --- | --- |
+| Amazon EC2 | Hosted the application and backend services |
+| AWS IAM | Managed permissions for application access to AWS resources |
+| Amazon S3 | Stored files used by the processing and retrieval workflows |
+| Amazon OpenSearch | Indexed content embeddings and retrieved chunks relevant to a user's question |
+| Amazon Bedrock | Provided access to Claude for responses using retrieved context |
+| Amazon QuickSight | Supported automated financial visualizations for users |
+| Amazon Redshift | Stored structured transaction records for analysis |
+
+The retrieval workflow divided source content into chunks, generated embeddings, and indexed them in OpenSearch. At query time, relevant chunks were retrieved and included with the user's question in the request to Claude. QuickSight supplied the visual reporting component.
+
+[Read the AWS architecture and workflow](docs/AWS-ARCHITECTURE.md).
+
+## Repository guide
+
+This repository preserves a partial base-version code snapshot. The cloud architecture above documents my internship implementation; the snapshot does not include every cloud integration or the company's deployment configuration.
 
 | Component | Responsibility | Source |
 | --- | --- | --- |
@@ -44,13 +61,13 @@ JavaScript and Python classification implementations are included. Their model s
 
 ### Financial chat
 
-The chat component retrieves recent transactions associated with a user and supplies a subset to Claude on AWS Bedrock. In this version, retrieval uses user identity and transaction recency. The application also includes storage for questions and generated responses.
+The internship system used a RAG workflow with OpenSearch to retrieve relevant content for Claude. The preserved `chat-routes.js` contains an earlier, simpler path that selects recent transactions from Redshift. It demonstrates the Bedrock invocation and chat persistence, but does not contain the complete OpenSearch retrieval implementation.
 
 ### Application workflow
 
 Auth0 provides sign-in through OpenID Connect. Express routes handle uploads, processing requests, and downloads, with user ownership checks on those operations. MongoDB records upload state so the interface can show pending, processing, completed, and error states.
 
-**Stack:** Node.js, Express, Python, HTML/CSS/JavaScript, Auth0, MongoDB, Amazon S3, Amazon Redshift, AWS Bedrock, and Hugging Face APIs.
+**Stack:** Node.js, Express, Python, HTML/CSS/JavaScript, Auth0, MongoDB, EC2, IAM, S3, OpenSearch, Bedrock, QuickSight, Redshift, and Hugging Face APIs.
 
 ## Project status
 
